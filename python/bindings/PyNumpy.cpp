@@ -306,10 +306,11 @@ PyMethodDef* PyNumpy_RegisterFunctions()
 }
 
 // Initialize NumPy
-PyMODINIT_FUNC PyNumpy_ImportNumpy()
+static bool PyNumpy_ImportNumpy()
 {
-	import_array();
+	import_array1(false);
 	//import_ufunc();	// only needed if using ufunctions
+	return true;
 }
 
 // Register types
@@ -318,8 +319,7 @@ bool PyNumpy_RegisterTypes( PyObject* module )
 	if( !module )
 		return false;
 	
-	PyNumpy_ImportNumpy();
-	return true;
+	return PyNumpy_ImportNumpy();
 }
 
 #else

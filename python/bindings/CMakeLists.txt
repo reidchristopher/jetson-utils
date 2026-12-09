@@ -59,7 +59,9 @@ cuda_add_library(jetson-utils-python-${PYTHON_VERSION_MAJOR}${PYTHON_VERSION_MIN
 target_link_libraries(jetson-utils-python-${PYTHON_VERSION_MAJOR}${PYTHON_VERSION_MINOR} jetson-utils ${PYTHON_LIBRARIES})
 
 if(${NUMPY_FOUND})
-	target_link_libraries(jetson-utils-python-${PYTHON_VERSION_MAJOR}${PYTHON_VERSION_MINOR} npymath)
+	# use the full path, because targets in other directories link against this one
+	find_library(NPYMATH_LIBRARY npymath HINTS ${NUMPY_INCLUDE_DIR}/../lib)
+	target_link_libraries(jetson-utils-python-${PYTHON_VERSION_MAJOR}${PYTHON_VERSION_MINOR} ${NPYMATH_LIBRARY})
 endif()
 
 set_target_properties(jetson-utils-python-${PYTHON_VERSION_MAJOR}${PYTHON_VERSION_MINOR}

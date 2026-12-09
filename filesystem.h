@@ -23,6 +23,7 @@
 #ifndef __FILESYSTEM_UTIL_H__
 #define __FILESYSTEM_UTIL_H__
 
+#include <stdint.h>
 #include <string>
 #include <vector>
 

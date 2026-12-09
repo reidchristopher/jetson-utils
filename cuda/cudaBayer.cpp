@@ -53,8 +53,32 @@ cudaError_t cudaBayerToRGB( uint8_t* input, uchar3* output, size_t width, size_t
 	else
 		return cudaErrorInvalidValue;
 	
-	NppStreamContext nppStreamContext;
+	NppStreamContext nppStreamContext = {};
+
+#if CUDART_VERSION >= 13000
+	// CUDA 13 removed nppGetStreamContext(), so the application fills in the context
+	cudaDeviceProp props;
+	cudaError_t error = cudaGetDevice(&nppStreamContext.nCudaDeviceId);
+
+	if( error == cudaSuccess )
+		error = cudaGetDeviceProperties(&props, nppStreamContext.nCudaDeviceId);
+
+	if( error == cudaSuccess )
+		error = cudaStreamGetFlags(stream, &nppStreamContext.nStreamFlags);
+
+	if( error != cudaSuccess )
+		return error;
+
+	nppStreamContext.nMultiProcessorCount = props.multiProcessorCount;
+	nppStreamContext.nMaxThreadsPerMultiProcessor = props.maxThreadsPerMultiProcessor;
+	nppStreamContext.nMaxThreadsPerBlock = props.maxThreadsPerBlock;
+	nppStreamContext.nSharedMemPerBlock = props.sharedMemPerBlock;
+	nppStreamContext.nCudaDevAttrComputeCapabilityMajor = props.major;
+	nppStreamContext.nCudaDevAttrComputeCapabilityMinor = props.minor;
+#else
 	nppGetStreamContext(&nppStreamContext);
+#endif
+
 	nppStreamContext.hStream = stream;
 	
 	const NppStatus result = nppiCFAToRGB_8u_C1C3R_Ctx(input, width * sizeof(uint8_t), size, roi, 
